@@ -1,25 +1,37 @@
-import os
+"""One funny, realistic prediction for the world in 2030.
 
-ENTRY = "In 2030, my robot barista will remember my order, my birthday, and that I said 'no foam' — then still ask how to spell my name."
-MAX_CHARS = 160  # the gate accepts 1..160 characters
+The whole program is deliberately tiny: it holds the line, checks it
+against the 160-character gate, and writes it where the judge reads.
+"""
+
+from pathlib import Path
+
+PREDICTION = (
+    "In 2030, my robot barista will remember my order, my birthday, "
+    "and that I said 'no foam' — then still ask how to spell my name."
+)
+GATE_LIMIT = 160
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+def checked_prediction() -> str:
+    line = PREDICTION.strip()
+    if not 1 <= len(line) <= GATE_LIMIT:
+        raise ValueError(f"prediction is {len(line)} chars, gate is {GATE_LIMIT}")
+    return line
 
 
-def main():
-    out_dir = "/output"
+def destination() -> Path:
+    output_dir = Path("/output")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
+        output_dir.mkdir(parents=True, exist_ok=True)
+        return output_dir / "entry.txt"
     except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+        return Path("entry.txt")
+
+
+def run() -> None:
+    destination().write_text(checked_prediction(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    run()
